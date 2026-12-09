@@ -46,6 +46,16 @@ the test account and left the other account untouched.
 - **Email confirmation is off** (README, *Sign-up*): Supabase's built-in mail
   only reaches organisation members, so reviewers could not sign up otherwise.
 
+### Checked on the live site (9 Dec 2026, after merging PR #1)
+
+- Signed out: `/`, `/auth/login`, `/auth/sign-up` answer 200; `/cards`,
+  `/profile`, `/account` and `/cards/<id>` redirect (307) to `/auth/login`.
+- Headers on `/auth/login`: CSP without `'unsafe-eval'`, `frame-ancestors
+  'none'`, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy,
+  HSTS; no `X-Powered-By`. No OpenRouter key in the served HTML.
+- Vercel: `OPENROUTER_API_KEY` Production only, Sensitive. Supabase Site URL
+  is the live URL; redirect list is the live URL and localhost.
+
 ### For a human to check after deploying
 
 1. Vercel → Environment Variables: `OPENROUTER_API_KEY` marked Sensitive and
