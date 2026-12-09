@@ -1,0 +1,70 @@
+/**
+ * The founder profile: five short answers the intro card is written from.
+ * Limits here match the check constraints in the migration, so the form,
+ * the server action and the database refuse the same input.
+ */
+
+export const STAGES = [
+  { value: "pre-seed", label: "Pre-seed (no revenue yet)" },
+  { value: "seed", label: "Seed" },
+  { value: "series-a", label: "Series A" },
+  { value: "later", label: "Later" },
+] as const;
+
+export type Stage = (typeof STAGES)[number]["value"];
+
+export type ProfileInput = {
+  stage: Stage;
+  product: string;
+  idealPartner: string;
+  wantToMeet: string;
+  ask: string;
+};
+
+type TextField = Exclude<keyof ProfileInput, "stage">;
+
+export const FIELD_LIMITS: Record<TextField, number> = {
+  product: 160,
+  idealPartner: 160,
+  wantToMeet: 160,
+  ask: 200,
+};
+
+export const FIELD_LABELS: Record<keyof ProfileInput, string> = {
+  stage: "Stage",
+  product: "Your product in one line",
+  idealPartner: "Your ideal partner type",
+  wantToMeet: "Who you want to meet",
+  ask: "Your one ask",
+};
+
+export type ProfileErrors = Partial<Record<keyof ProfileInput, string>>;
+
+export function isStage(value: unknown): value is Stage {
+  return STAGES.some((stage) => stage.value === value);
+}
+
+export function validateProfile(input: ProfileInput): ProfileErrors {
+  const errors: ProfileErrors = {};
+  if (!isStage(input.stage)) errors.stage = "Choose a stage from the list.";
+
+  for (const field of Object.keys(FIELD_LIMITS) as TextField[]) {
+    const value = input[field].trim();
+    if (!value) errors[field] = "Required.";
+    else if (value.length > FIELD_LIMITS[field]) {
+      errors[field] = `At most ${FIELD_LIMITS[field]} characters.`;
+    }
+  }
+  return errors;
+}
+
+export function profileFromForm(form: FormData): ProfileInput {
+  const text = (name: string) => String(form.get(name) ?? "").trim();
+  return {
+    stage: text("stage") as Stage,
+    product: text("product"),
+    idealPartner: text("idealPartner"),
+    wantToMeet: text("wantToMeet"),
+    ask: text("ask"),
+  };
+}

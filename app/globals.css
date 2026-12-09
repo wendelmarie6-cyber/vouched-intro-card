@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+/*
+ * No @theme block.
+ *
+ * The scaffold shipped one mapping --color-background and --font-geist-sans
+ * into Tailwind's theme. The font variables came from a layout this project
+ * replaced, so they pointed at nothing — and the at-rule made Next's PostCSS
+ * pass log a parse warning on every page load. A warning that is always
+ * there is a warning nobody reads.
+ *
+ * Components name their colours directly (bg-white dark:bg-neutral-950), so
+ * nothing was using those tokens anyway.
+ */
+
+html {
+  color-scheme: light dark;
+}
