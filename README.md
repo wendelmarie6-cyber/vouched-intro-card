@@ -1,0 +1,112 @@
+# Vouched Intro Card
+
+Three sentences and one question for the room.
+
+**Goal.** Help founders use their one minute at a Vouched round well.
+Vouched is the invitation-only community of Revenue without Noise in Munich:
+small Stammtisch and Table evenings where founders, partners, decision-makers
+and investors meet around AI.
+
+**Problem.** When it is their turn, most founders describe their product and
+forget to ask for anything, so the room cannot help them. Preparing a short,
+specific intro takes time nobody spends before an evening event.
+
+**How it works.** A founder signs in (Supabase Auth) and answers five short
+questions: stage, product in one line, ideal partner type, who they want to
+meet, and one ask. On the server, an AI model reached through OpenRouter turns
+those answers into an intro card: three first-person sentences and one concrete
+question the people at the table can answer that night. Every card is saved to
+the founder's history, marked *AI-generated*, and can be regenerated, edited or
+deleted. Row Level Security keeps each founder's profile and cards visible to
+that founder only, and *Delete my data* removes the profile, every card and the
+sign-in account at once.
+
+Capstone project for Turing College, *Building with AI Agents*.
+
+- **Live:** _added after the first deployment_
+- **Rules for agents and humans:** [AGENTS.md](AGENTS.md) (Claude reads it via [CLAUDE.md](CLAUDE.md))
+
+## Pages
+
+| Path | Who | What |
+|---|---|---|
+| `/` | everyone | Landing page |
+| `/auth/login`, `/auth/sign-up` | everyone | Sign in, create account (no email confirmation, see *Sign-up*) |
+| `/profile` | signed in | The five answers |
+| `/cards` | signed in | Latest card, generate / regenerate, history |
+| `/cards/[id]` | signed in, own cards only | View, edit, delete one card |
+| `/account` | signed in | *Delete my data* |
+
+Signed-out visitors are redirected from every other path to `/auth/login`
+(`proxy.ts`, rule in `lib/access.ts`), and every protected page and server
+action checks the user again (`requireUser()`).
+
+## Data
+
+Three tables, all with Row Level Security and owner-only policies
+([migrations](supabase/migrations/)):
+
+- `profiles`: one row per user (stage, product, ideal_partner, want_to_meet, ask)
+- `intro_cards`: every generated card (body, question, model, edited). Users
+  may write only `body` and `question`; a trigger marks every edit as edited.
+- `generation_attempts`: one row per generation attempt, written before the
+  model is called. Users can add and read their own, never change or delete
+  them, so the limit of 10 generations per hour cannot be reset.
+
+Only the five profile answers are sent to the model, never a name or email.
+*Delete my data* calls `public.delete_my_account()`, which deletes the caller's
+rows in all three tables and their `auth.users` entry; the app never uses the Supabase secret key.
+
+## Setup
+
+Requires Node 24 and a Supabase project.
+
+```bash
+npm install
+cp .env.example .env.local   # then fill in the values
+npx supabase link --project-ref <your-project-ref>
+npx supabase db push         # creates the tables, policies and function
+npm run dev                  # http://localhost:3000
+```
+
+### Environment variables
+
+| Name | Where | Secret? |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API | no, public by design |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → API Keys | no, public by design; RLS protects the data |
+| `OPENROUTER_API_KEY` | openrouter.ai/keys | **yes**, server only, never `NEXT_PUBLIC_` |
+| `SUPABASE_DB_PASSWORD` | set when creating the project | **yes**, only for the CLI, not on Vercel |
+
+Without `OPENROUTER_API_KEY`, in development only, a fixed stand-in card is
+written instead of calling a model. On Vercel the two Supabase variables are
+set for Production and Preview; `OPENROUTER_API_KEY` for Production only and
+marked Sensitive, so preview deployments cannot spend it. The live URL must be listed in Supabase under
+Authentication → URL Configuration (Site URL and Redirect URLs).
+
+### Sign-up
+
+Email confirmation is switched off in the Supabase project (Authentication →
+Sign In / Providers → Email → *Confirm email*). Supabase's built-in mail
+service only delivers to members of the Supabase organisation, so with
+confirmation on, a reviewer could not sign up. Without a custom SMTP server
+this is the working choice for a demo; `app/auth/confirm` still handles the
+link if confirmation is switched back on.
+
+## Checks
+
+```bash
+npm test            # unit tests: access rules, profile and card validation, hourly limit, delete confirmation
+npm run typecheck
+npm run lint
+```
+
+`/security-scan` (Claude Code) runs three scanner subagents in parallel; the
+latest result, with what was fixed and what was accepted, is in
+[docs/security-scan.md](docs/security-scan.md).
+Code reviews are kept in [docs/reviews/](docs/reviews/).
+
+## Out of scope
+
+Sharing cards with other members, event sign-up, payments (those live in the
+Revenue without Noise shop), German UI.
