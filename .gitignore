@@ -1,0 +1,33 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+
+# env files: never committed. Only the template with names is.
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# iCloud conflict copies
+* 2.*
+* 3.*
+
+# Third-party agent skills, copied in, not ours to version.
+/.claude/skills/supabase
+/.claude/skills/supabase-postgres-best-practices
+/.claude/settings.local.json
+
+# Supabase CLI scratch state for the linked project.
+/supabase/.temp/
