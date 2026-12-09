@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attemptAllowed, buildPrompt, MAX_CARDS_PER_HOUR, parseCard, validateCardEdit } from "@/lib/card";
+import { attemptAllowed, buildPrompt, GENERATION_WINDOW_MINUTES, limitMessage, MAX_CARDS_PER_HOUR, parseCard, validateCardEdit } from "@/lib/card";
 
 const sentences = [
   "I build scheduling software for physiotherapy practices.",
@@ -71,6 +71,13 @@ describe("attemptAllowed", () => {
     expect(attemptAllowed(1)).toBe(true);
     expect(attemptAllowed(MAX_CARDS_PER_HOUR)).toBe(true);
     expect(attemptAllowed(MAX_CARDS_PER_HOUR + 1)).toBe(false);
+  });
+});
+
+describe("limitMessage", () => {
+  it("is written from the same two constants the database is given", () => {
+    expect(GENERATION_WINDOW_MINUTES).toBe(60);
+    expect(limitMessage()).toBe(`You can generate ${MAX_CARDS_PER_HOUR} cards an hour. Try again later.`);
   });
 });
 

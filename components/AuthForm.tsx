@@ -16,14 +16,17 @@ type Mode = "login" | "sign-up";
  */
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const isLogin = mode === "login";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Read from the form, not from React state: the inputs are uncontrolled,
+    // so what was typed before the page hydrated is not wiped.
+    const form = new FormData(event.currentTarget);
+    const email = String(form.get("email") ?? "");
+    const password = String(form.get("password") ?? "");
     setBusy(true);
     setError(null);
     const supabase = createClient();
@@ -68,16 +71,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
       <label className="block">
         <span className={labelClass}>Email</span>
         <input
-          type="email" required autoComplete="email" value={email}
-          onChange={(e) => setEmail(e.target.value)} className={inputClass}
+          name="email" type="email" required autoComplete="email" className={inputClass}
         />
       </label>
       <label className="block">
         <span className={labelClass}>Password</span>
         <input
-          type="password" required minLength={8}
+          name="password" type="password" required minLength={8}
           autoComplete={isLogin ? "current-password" : "new-password"}
-          value={password} onChange={(e) => setPassword(e.target.value)}
           className={inputClass}
         />
       </label>

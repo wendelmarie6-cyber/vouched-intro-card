@@ -17,12 +17,24 @@ export type CardText = { body: string; question: string };
 export const MAX_CARDS_PER_HOUR = 10;
 
 /**
+ * The window the limit is counted over. The database gets both numbers from
+ * here (lib/db.ts → record_generation_attempt), so the rule has one home.
+ */
+export const GENERATION_WINDOW_MINUTES = 60;
+
+export function limitMessage(): string {
+  const window = GENERATION_WINDOW_MINUTES === 60 ? "an hour" : `per ${GENERATION_WINDOW_MINUTES} minutes`;
+  return `You can generate ${MAX_CARDS_PER_HOUR} cards ${window}. Try again later.`;
+}
+
+/**
  * Whether this generation may call the model.
  *
  * `attemptsInLastHour` comes from `record_generation_attempt()` and already
  * includes the attempt being decided. It counts attempts, not cards: an
  * attempt row is written before the model is called, under a per-user lock,
- * and users can neither delete nor backdate it. So deleting cards, a failed
+ * and users can neither delete nor backdate it. A refused attempt is not
+ * written, so clicking while blocked does not extend the block. So deleting cards, a failed
  * model call or thirty parallel requests do not buy extra calls. (The first
  * version counted existing cards, which deleting a card reset.)
  */

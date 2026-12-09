@@ -1,8 +1,12 @@
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
 import { linkClass, pageClass, primaryButtonClass } from "@/lib/ui";
 
 export default async function LandingPage(props: PageProps<"/">) {
   const { deleted } = await props.searchParams;
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims);
 
   return (
     <main className={pageClass}>
@@ -28,8 +32,14 @@ export default async function LandingPage(props: PageProps<"/">) {
         <li>· Delete your account and all your data with one button.</li>
       </ul>
       <div className="mt-10 flex flex-wrap items-center gap-5">
-        <Link href="/auth/sign-up" className={primaryButtonClass}>Create your card</Link>
-        <Link href="/auth/login" className={linkClass}>Sign in</Link>
+        {signedIn ? (
+          <Link href="/cards" className={primaryButtonClass}>Open your cards</Link>
+        ) : (
+          <>
+            <Link href="/auth/sign-up" className={primaryButtonClass}>Create your card</Link>
+            <Link href="/auth/login" className={linkClass}>Sign in</Link>
+          </>
+        )}
       </div>
     </main>
   );

@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { CardText } from "@/lib/card";
+import { GENERATION_WINDOW_MINUTES, MAX_CARDS_PER_HOUR, type CardText } from "@/lib/card";
 import type { ProfileInput, Stage } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 
@@ -104,7 +104,10 @@ export async function getCard(id: string): Promise<IntroCard | null> {
  */
 export async function recordGenerationAttempt(): Promise<number> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("record_generation_attempt");
+  const { data, error } = await supabase.rpc("record_generation_attempt", {
+    p_limit: MAX_CARDS_PER_HOUR,
+    p_window_minutes: GENERATION_WINDOW_MINUTES,
+  });
   if (error) throw error;
   return data;
 }

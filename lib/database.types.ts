@@ -61,7 +61,7 @@ export type Database = {
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "record_generation_attempt":
-{ Args: Record<PropertyKey, never>; Returns: number
+{ Args: { "p_limit": number,"p_window_minutes": number }; Returns: number
                            }
           }
           Enums: {

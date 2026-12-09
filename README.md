@@ -31,7 +31,7 @@ Capstone project for Turing College, *Building with AI Agents*.
 | Path | Who | What |
 |---|---|---|
 | `/` | everyone | Landing page |
-| `/auth/login`, `/auth/sign-up` | everyone | Sign in, create account (email confirmation) |
+| `/auth/login`, `/auth/sign-up` | everyone | Sign in, create account (no email confirmation, see *Sign-up*) |
 | `/profile` | signed in | The five answers |
 | `/cards` | signed in | Latest card, generate / regenerate, history |
 | `/cards/[id]` | signed in, own cards only | View, edit, delete one card |
@@ -104,6 +104,7 @@ npm run lint
 `/security-scan` (Claude Code) runs three scanner subagents in parallel; the
 latest result, with what was fixed and what was accepted, is in
 [docs/security-scan.md](docs/security-scan.md).
+Code reviews are kept in [docs/reviews/](docs/reviews/).
 
 ## Out of scope
 

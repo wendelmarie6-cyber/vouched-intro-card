@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { confirmsDeletion } from "@/lib/account";
 import { isUuid } from "@/lib/access";
 import { ModelError, writeCard } from "@/lib/ai/write-card";
-import { attemptAllowed, MAX_CARDS_PER_HOUR, validateCardEdit, type CardErrors } from "@/lib/card";
+import { attemptAllowed, limitMessage, validateCardEdit, type CardErrors } from "@/lib/card";
 import * as db from "@/lib/db";
 import { profileFromForm, validateProfile, type ProfileErrors } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
@@ -40,7 +40,7 @@ export async function generateCardAction(): Promise<FormState> {
 
   // Recorded before the model is called, so a failed call counts too.
   if (!attemptAllowed(await db.recordGenerationAttempt())) {
-    return { error: `You can generate ${MAX_CARDS_PER_HOUR} cards an hour. Try again later.` };
+    return { error: limitMessage() };
   }
 
   try {
@@ -91,7 +91,13 @@ export async function deleteMyDataAction(_prev: FormState, form: FormData): Prom
     return { error: "Type DELETE in capitals to confirm." };
   }
 
-  await db.deleteMyAccount();
+  try {
+    await db.deleteMyAccount();
+  } catch (error) {
+    // The function runs in one transaction: on failure nothing was removed.
+    console.error("delete_my_account failed", error);
+    return { error: "Your data could not be deleted. Nothing was removed. Try again." };
+  }
 
   // The account is gone; clear this browser's session cookie without asking
   // the auth server, which no longer knows the user.
