@@ -23,7 +23,7 @@ sign-in account at once.
 
 Capstone project for Turing College, *Building with AI Agents*.
 
-- **Live:** _added after the first deployment_
+- **Live:** https://vouched-intro-card.vercel.app
 - **Rules for agents and humans:** [AGENTS.md](AGENTS.md) (Claude reads it via [CLAUDE.md](CLAUDE.md))
 
 ## Pages
