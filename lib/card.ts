@@ -162,6 +162,18 @@ export const DUPLICATE_EVENT_MESSAGE = "You already have a card for this event. 
 
 export type CardFormErrors = CardErrors & { event?: string };
 
+type StoredCard = { event: string } & CardText;
+
+/**
+ * What a save sends to the database. The edited trigger fires whenever body
+ * or question are in the update, even unchanged, so a rename sends only the
+ * event and the card is not marked as edited by the founder.
+ */
+export function cardChanges(saved: StoredCard, next: StoredCard): Partial<StoredCard> & { event: string } {
+  if (saved.body === next.body && saved.question === next.question) return { event: next.event };
+  return next;
+}
+
 /** The edit form's fields, read the way profileFromForm reads the profile. */
 export function cardDraftFromForm(form: FormData): { event: string; draft: CardDraft } {
   const text = (name: string) => oneLine(String(form.get(name) ?? ""));

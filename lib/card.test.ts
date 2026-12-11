@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attemptAllowed, BODY_LIMIT, buildPrompt, cardDraftFromForm, cardParts, editableParts, EVENT_LIMIT, GENERATION_WINDOW_MINUTES, joinParts, limitMessage, MAX_CARDS_PER_HOUR, PART_LIMIT, parseCard, sameEvent, SYSTEM_PROMPT, validateCard, validateCardEdit, validateEvent } from "@/lib/card";
+import { attemptAllowed, BODY_LIMIT, buildPrompt, cardChanges, cardDraftFromForm, cardParts, editableParts, EVENT_LIMIT, GENERATION_WINDOW_MINUTES, joinParts, limitMessage, MAX_CARDS_PER_HOUR, PART_LIMIT, parseCard, sameEvent, SYSTEM_PROMPT, validateCard, validateCardEdit, validateEvent } from "@/lib/card";
 
 const parts = {
   who: "I build scheduling software for physiotherapy practices and we are at seed stage.",
@@ -199,5 +199,21 @@ describe("validateCard", () => {
   it("checks the event and the parts in one go", () => {
     expect(validateCard("", { ...parts, question: "Who?" })).toEqual({ event: expect.any(String) });
     expect(validateCard("Stammtisch", { ...parts, question: "Who?" })).toEqual({});
+  });
+});
+
+describe("cardChanges", () => {
+  const saved = { event: "Stammtisch", body: joinParts(parts), question: "Who?" };
+
+  it("sends only the event when only the event was renamed, so the card is not marked as edited", () => {
+    expect(cardChanges(saved, { event: "AI Table", body: saved.body, question: "Who?" })).toEqual({ event: "AI Table" });
+  });
+
+  it("sends the text when the text changed", () => {
+    expect(cardChanges(saved, { event: "Stammtisch", body: saved.body, question: "Who else?" })).toEqual({
+      event: "Stammtisch",
+      body: saved.body,
+      question: "Who else?",
+    });
   });
 });

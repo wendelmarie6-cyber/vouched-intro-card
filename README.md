@@ -1,6 +1,8 @@
 # Vouched Intro Card
 
-Three sentences and one question for the room.
+Who I am, what I'm looking for, what I can offer – and one question for the room.
+
+![An intro card for one event: four labelled parts and the AI-generated label](docs/card-screenshot.png)
 
 **Goal.** Help founders use their one minute at a Vouched round well.
 Vouched is the invitation-only community of Revenue without Noise in Munich:
@@ -79,12 +81,14 @@ npm run dev                  # http://localhost:3000
 
 ### Environment variables
 
-| Name | Where | Secret? |
+All four go into `.env.local` (git-ignored); `.env.example` lists the names.
+
+| Name | Where to find the value | Secret? |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API | no, public by design |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → API Keys | no, public by design; RLS protects the data |
-| `OPENROUTER_API_KEY` | openrouter.ai/keys | **yes**, server only, never `NEXT_PUBLIC_` |
-| `SUPABASE_DB_PASSWORD` | set when creating the project | **yes**, only for the CLI, not on Vercel |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase dashboard → your project → Project Settings → API → *Project URL* | no, public by design |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase dashboard → Project Settings → API Keys → *Publishable key* | no, public by design; RLS protects the data |
+| `OPENROUTER_API_KEY` | openrouter.ai → Keys → *Create key* | **yes**, server only, never `NEXT_PUBLIC_` |
+| `SUPABASE_DB_PASSWORD` | the database password chosen when the Supabase project was created (Project Settings → Database to reset it) | **yes**, only for the CLI (`db push`), not on Vercel |
 
 Without `OPENROUTER_API_KEY`, in development only, a fixed stand-in card is
 written instead of calling a model. On Vercel the two Supabase variables are
@@ -113,6 +117,21 @@ npm run lint
 latest result, with what was fixed and what was accepted, is in
 [docs/security-scan.md](docs/security-scan.md).
 Code reviews are kept in [docs/reviews/](docs/reviews/).
+
+## Built with Claude Code
+
+Beyond the core requirements:
+
+- **Slash command and subagents:** `/security-scan` runs three scanner
+  subagents (Supabase, Next.js, Vercel) in parallel; results in
+  [docs/security-scan.md](docs/security-scan.md).
+- **Skills:** `/code-review` before every merge and `/simplify` (four cleanup
+  reviewers) on the larger change; Supabase agent skills in `.claude/skills/`.
+- **Reviewed pull requests:** every feature went through a PR with a review
+  before merging, saved in [docs/reviews/](docs/reviews/): #1 (the app), #3
+  (offer field), #4 (design), #5 (one card per event, labelled parts).
+- **Tests first** for every rule that decides access, money or what counts as
+  a card (`lib/*.test.ts`).
 
 ## Out of scope
 

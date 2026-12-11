@@ -13,7 +13,7 @@ describe("isPublicPath", () => {
   });
 
   it("keeps every app page behind sign-in", () => {
-    for (const path of ["/cards", "/cards/abc", "/profile", "/account"]) {
+    for (const path of ["/cards", "/cards/abc", "/cards/abc/edit", "/profile", "/account"]) {
       expect(isPublicPath(path)).toBe(false);
     }
   });
@@ -48,5 +48,7 @@ describe("isUuid", () => {
     expect(isUuid("3f1c2a4e-9b7d-4c8e-a1f2-0d9e8c7b6a51")).toBe(true);
     expect(isUuid("1")).toBe(false);
     expect(isUuid("3f1c2a4e-9b7d-4c8e-a1f2-0d9e8c7b6a51; drop table")).toBe(false);
+    // A server action's argument comes from the client and may not be text.
+    expect(isUuid(["3f1c2a4e-9b7d-4c8e-a1f2-0d9e8c7b6a51"] as unknown as string)).toBe(false);
   });
 });
