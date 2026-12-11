@@ -63,7 +63,8 @@ Three tables, all with Row Level Security and owner-only policies
   model is called. Users can add and read their own, never change or delete
   them, so the limit of 10 generations per hour cannot be reset.
 
-Only the six profile answers are sent to the model, never a name or email.
+Only the six profile answers and the event name are sent to the model, never
+a name or email.
 *Delete my data* calls `public.delete_my_account()`, which deletes the caller's
 rows in all three tables and their `auth.users` entry; the app never uses the Supabase secret key.
 
@@ -75,7 +76,7 @@ Requires Node 24 and a Supabase project.
 npm install
 cp .env.example .env.local   # then fill in the values
 npx supabase link --project-ref <your-project-ref>
-npx supabase db push         # creates the tables, policies and function
+npx supabase db push         # creates the tables, policies and functions
 npm run dev                  # http://localhost:3000
 ```
 
@@ -129,9 +130,30 @@ Beyond the core requirements:
   reviewers) on the larger change; Supabase agent skills in `.claude/skills/`.
 - **Reviewed pull requests:** every feature went through a PR with a review
   before merging, saved in [docs/reviews/](docs/reviews/): #1 (the app), #3
-  (offer field), #4 (design), #5 (one card per event, labelled parts).
-- **Tests first** for every rule that decides access, money or what counts as
+  (offer field), #4 (design), #5 (one card per event, labelled parts), #6
+  (README and scan fixes), #7 (consistency before submission).
+- **Tests first** for every rule that decides access, cost or what counts as
   a card (`lib/*.test.ts`).
+
+## Evaluation
+
+How we know it works:
+
+- **Unit tests** (`npm test`, 45) pin the rules that matter: who may open
+  which page, what counts as a complete profile and a valid card (four parts,
+  length limits, a question), one card per event, the hourly limit, the
+  delete confirmation.
+- **Database rules** were checked against the live project: Row Level
+  Security on all three tables, column grants, and `/security-scan` (no
+  Critical, High or Medium findings, see [docs/security-scan.md](docs/security-scan.md)).
+- **In the browser,** on the real path: sign up, fill in the profile, write a
+  card for an event, try the same event again (refused), edit, let the AI
+  write it again, delete my data. Signed out, every app page redirects to the
+  sign-in page.
+- **The model's output:** the cards follow the four parts and stay within the
+  limits. Its known weakness is generalising details (in one test "intros to
+  tax advisors in Munich" became "working with advisors in Munich"), which
+  is why every card can be edited before the event.
 
 ## Out of scope
 
