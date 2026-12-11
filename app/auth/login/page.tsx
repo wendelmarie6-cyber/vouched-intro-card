@@ -1,5 +1,5 @@
 import { AuthForm } from "@/components/AuthForm";
-import { pageClass, pageTitleClass, mutedTextClass } from "@/lib/ui";
+import { mutedTextClass, pageClass, pageTitleClass } from "@/lib/ui";
 
 export default function LoginPage() {
   return (

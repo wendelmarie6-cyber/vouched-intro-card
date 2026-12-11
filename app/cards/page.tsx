@@ -3,7 +3,7 @@ import { CardView } from "@/components/CardView";
 import { GenerateButton } from "@/components/GenerateButton";
 import { getProfile, listCards } from "@/lib/db";
 import { requireUser } from "@/lib/supabase/require-user";
-import { linkClass, pageClass, pageTitleClass, primaryButtonClass, tileClass, mutedTextClass, sectionTitleClass } from "@/lib/ui";
+import { linkClass, mutedTextClass, pageClass, pageTitleClass, primaryButtonClass, sectionTitleClass, tileClass } from "@/lib/ui";
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",

@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { generateCardAction, type FormState } from "@/lib/actions";
-import { primaryButtonClass, quietButtonClass, errorTextClass } from "@/lib/ui";
+import { errorTextClass, primaryButtonClass } from "@/lib/ui";
 
 export function GenerateButton({ again }: { again: boolean }) {
   const [state, action, pending] = useActionState<FormState>(generateCardAction, {});
@@ -12,7 +12,7 @@ export function GenerateButton({ again }: { again: boolean }) {
       <button
         type="submit"
         disabled={pending}
-        className={`${again ? quietButtonClass : primaryButtonClass} self-start`}
+        className={`${primaryButtonClass} self-start`}
       >
         {pending ? "Writing your card…" : again ? "Regenerate" : "Generate my intro card"}
       </button>

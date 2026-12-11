@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { FieldError } from "@/components/FieldError";
 import { updateCardAction, type FormState } from "@/lib/actions";
 import { BODY_LIMIT, QUESTION_LIMIT } from "@/lib/card";
-import { inputClass, labelClass, primaryButtonClass, errorTextClass } from "@/lib/ui";
+import { errorTextClass, inputClass, labelClass, primaryButtonClass } from "@/lib/ui";
 
 export function CardEditForm({ id, body, question }: { id: string; body: string; question: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(

@@ -1,7 +1,7 @@
 import { ProfileForm } from "@/components/ProfileForm";
 import { getProfile } from "@/lib/db";
 import { requireUser } from "@/lib/supabase/require-user";
-import { pageClass, pageTitleClass, mutedTextClass } from "@/lib/ui";
+import { mutedTextClass, pageClass, pageTitleClass } from "@/lib/ui";
 
 export default async function ProfilePage() {
   await requireUser();

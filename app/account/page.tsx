@@ -1,6 +1,6 @@
 import { DeleteAccountForm } from "@/components/DeleteAccountForm";
 import { requireUser } from "@/lib/supabase/require-user";
-import { pageClass, pageTitleClass, mutedTextClass, sectionTitleClass } from "@/lib/ui";
+import { mutedTextClass, pageClass, pageTitleClass, sectionTitleClass } from "@/lib/ui";
 
 export default async function AccountPage() {
   const user = await requireUser();

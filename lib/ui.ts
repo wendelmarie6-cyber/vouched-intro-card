@@ -12,8 +12,6 @@ export const inputClass =
   "mt-2 w-full rounded-md border border-input bg-card px-3 py-2.5 text-paper transition-colors placeholder:text-muted-fg/70 focus:border-brand-light focus:outline-none";
 export const primaryButtonClass =
   "rounded-md bg-brand px-4 py-2.5 font-semibold text-ink transition-colors hover:bg-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-light disabled:cursor-not-allowed disabled:opacity-50";
-export const quietButtonClass =
-  "rounded-md border border-input px-4 py-2.5 font-medium transition-colors hover:border-brand-light hover:text-brand-light disabled:cursor-not-allowed disabled:opacity-50";
 export const dangerButtonClass =
   "rounded-md border border-danger px-4 py-2.5 font-medium text-danger transition-colors hover:bg-danger/10 disabled:cursor-not-allowed disabled:opacity-50";
 export const linkClass = "text-brand-light underline underline-offset-4 hover:no-underline";

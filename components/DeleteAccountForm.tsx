@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { deleteMyDataAction, type FormState } from "@/lib/actions";
 import { DELETE_CONFIRMATION } from "@/lib/account";
-import { dangerButtonClass, inputClass, labelClass, errorTextClass } from "@/lib/ui";
+import { dangerButtonClass, errorTextClass, inputClass, labelClass } from "@/lib/ui";
 
 export function DeleteAccountForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(deleteMyDataAction, {});

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { linkClass, pageClass, pageTitleClass, mutedTextClass } from "@/lib/ui";
+import { linkClass, mutedTextClass, pageClass, pageTitleClass } from "@/lib/ui";
 
 export default function SignUpSuccessPage() {
   return (

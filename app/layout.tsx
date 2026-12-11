@@ -29,6 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {/* One name, one colour, always the way home. */}
             <Link
               href="/"
+              aria-label="Vouched Intro Card, home"
               className="group inline-flex items-center gap-2 font-serif text-lg font-medium text-paper transition-colors hover:text-brand-light"
             >
               <span aria-hidden className="size-2.5 rounded-full bg-brand transition-colors group-hover:bg-brand-light" />

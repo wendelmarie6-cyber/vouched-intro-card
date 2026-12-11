@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { inputClass, labelClass, linkClass, primaryButtonClass, mutedTextClass, errorTextClass } from "@/lib/ui";
+import { errorTextClass, inputClass, labelClass, linkClass, mutedTextClass, primaryButtonClass } from "@/lib/ui";
 
 type Mode = "login" | "sign-up";
 
