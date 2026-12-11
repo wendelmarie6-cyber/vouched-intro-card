@@ -13,7 +13,7 @@ export function NewCardForm() {
   return (
     <form action={action} className="flex flex-col gap-4">
       <Field label="Which event is this card for?" error={state.fieldErrors?.event}>
-        <input name="event" required maxLength={EVENT_LIMIT} placeholder="e.g. Stammtisch, 18 December" className={inputClass} />
+        <input name="event" required maxLength={EVENT_LIMIT} defaultValue={state.values?.event} placeholder="e.g. Stammtisch, 18 December" className={inputClass} />
       </Field>
       {state.error && <p role="alert" className={errorTextClass}>{state.error}</p>}
       <button type="submit" disabled={pending} className={`${primaryButtonClass} self-start`}>

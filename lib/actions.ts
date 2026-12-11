@@ -27,7 +27,11 @@ import { requireUser } from "@/lib/supabase/require-user";
  * requireUser(), and ownership of rows is left to the policies in Postgres.
  */
 
-export type FormState = { error?: string; fieldErrors?: Record<string, string> };
+/**
+ * `values` hands the submitted text back on an error: React resets a form
+ * after its action, and the fields would otherwise show the old text again.
+ */
+export type FormState = { error?: string; fieldErrors?: Record<string, string>; values?: Record<string, string> };
 
 export async function saveProfileAction(_prev: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
@@ -71,14 +75,23 @@ async function writeFromProfile(event: string): Promise<{ card: CardText; model:
 export async function generateCardAction(_prev: FormState, form: FormData): Promise<FormState> {
   await requireUser();
   const { event } = cardDraftFromForm(form);
+  const values = { event };
   const eventError = validateEvent(event);
-  if (eventError) return { fieldErrors: { event: eventError } };
+  if (eventError) return { fieldErrors: { event: eventError }, values };
   // Checked before the model is called, so a duplicate costs no attempt.
-  if (await db.hasCardForEvent(event)) return { fieldErrors: { event: DUPLICATE_EVENT_MESSAGE } };
+  const duplicate = { fieldErrors: { event: DUPLICATE_EVENT_MESSAGE }, values };
+  if (await db.hasCardForEvent(event)) return duplicate;
 
   const written = await writeFromProfile(event);
-  if ("error" in written) return written;
-  const id = await db.insertCard(event, written.card, written.model);
+  if ("error" in written) return { ...written, values };
+  let id: string;
+  try {
+    id = await db.insertCard(event, written.card, written.model);
+  } catch (error) {
+    // Two submits at once: the unique index refused the second.
+    if (error instanceof db.DuplicateEventError) return duplicate;
+    throw error;
+  }
 
   revalidatePath("/cards");
   redirect(`/cards/${id}`);
@@ -106,13 +119,20 @@ export async function updateCardAction(
 ): Promise<FormState> {
   await requireUser();
   const { event, draft } = cardDraftFromForm(form);
+  const values = { event, ...draft };
   const fieldErrors = validateCard(event, draft);
-  if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
-  if (await db.hasCardForEvent(event, id)) return { fieldErrors: { event: DUPLICATE_EVENT_MESSAGE } };
+  if (Object.keys(fieldErrors).length > 0) return { fieldErrors, values };
+  const duplicate = { fieldErrors: { event: DUPLICATE_EVENT_MESSAGE }, values };
+  if (await db.hasCardForEvent(event, id)) return duplicate;
 
-  if (!(await db.updateCard(id, event, { body: joinParts(draft), question: draft.question }))) {
-    return { error: "This card no longer exists." };
+  let updated: boolean;
+  try {
+    updated = await db.updateCard(id, event, { body: joinParts(draft), question: draft.question });
+  } catch (error) {
+    if (error instanceof db.DuplicateEventError) return duplicate;
+    throw error;
   }
+  if (!updated) return { error: "This card no longer exists." };
   revalidatePath("/cards");
   redirect(`/cards/${id}`);
 }

@@ -86,11 +86,14 @@ export function cardParts(body: string): CardParts | null {
 }
 
 /**
- * The parts to edit or preview. An old one-paragraph card starts with all
- * its text in the first part, and the founder splits it once.
+ * The parts to edit or preview. An old one-paragraph card is split by
+ * sentence: the first two sentences, then the rest in the last part.
  */
 export function editableParts(body: string): CardParts {
-  return cardParts(body) ?? { who: body, lookingFor: "", offer: "" };
+  const parts = cardParts(body);
+  if (parts) return parts;
+  const [who = "", lookingFor = "", ...rest] = oneLine(body).split(/(?<=[.!?])\s+/);
+  return { who, lookingFor, offer: rest.join(" ") };
 }
 
 /**

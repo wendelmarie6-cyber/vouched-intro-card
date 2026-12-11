@@ -18,6 +18,14 @@ import { createClient } from "@/lib/supabase/server";
  * checks it against the caller's token.
  */
 
+/** The caller already has a card for this event (unique index, see the migration). */
+export class DuplicateEventError extends Error {}
+
+function throwCardError(error: { code?: string }): never {
+  if (error.code === "23505") throw new DuplicateEventError();
+  throw error;
+}
+
 export type IntroCard = CardText & {
   id: string;
   event: string;
@@ -131,7 +139,7 @@ export async function insertCard(event: string, card: CardText, model: string): 
     .insert({ event, body: card.body, question: card.question, model })
     .select("id")
     .single();
-  if (error) throw error;
+  if (error) throwCardError(error);
   return data.id;
 }
 
@@ -145,7 +153,7 @@ export async function updateCard(id: string, event: string, card: CardText): Pro
     .update({ event, body: card.body, question: card.question })
     .eq("id", id)
     .select("id");
-  if (error) throw error;
+  if (error) throwCardError(error);
   // Under RLS "not yours" and "does not exist" are both zero rows.
   return data.length > 0;
 }

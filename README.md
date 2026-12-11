@@ -53,7 +53,10 @@ Three tables, all with Row Level Security and owner-only policies
 - `intro_cards`: one card per event (event, body, question, model, edited).
   The body holds the three parts as three lines. Users may write only
   `event`, `body` and `question`; a trigger marks a change of body or
-  question as edited.
+  question as edited. A unique index on `(user_id, lower(event))` keeps one
+  card per event. *Let the AI write it again* calls `public.replace_card()`
+  (security invoker), which swaps the old card for the new text in one
+  transaction.
 - `generation_attempts`: one row per generation attempt, written before the
   model is called. Users can add and read their own, never change or delete
   them, so the limit of 10 generations per hour cannot be reset.

@@ -166,6 +166,14 @@ describe("editableParts", () => {
     expect(editableParts(joinParts(parts))).toEqual(parts);
     expect(editableParts("Old card text.")).toEqual({ who: "Old card text.", lookingFor: "", offer: "" });
   });
+
+  it("splits an old one-paragraph card by sentence, the rest into the last part", () => {
+    expect(editableParts("I build X. I look for Y. I offer Z. And more.")).toEqual({
+      who: "I build X.",
+      lookingFor: "I look for Y.",
+      offer: "I offer Z. And more.",
+    });
+  });
 });
 
 describe("sameEvent", () => {
