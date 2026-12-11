@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attemptAllowed, buildPrompt, GENERATION_WINDOW_MINUTES, limitMessage, MAX_CARDS_PER_HOUR, parseCard, SYSTEM_PROMPT, validateCardEdit } from "@/lib/card";
+import { attemptAllowed, BODY_LIMIT, buildPrompt, GENERATION_WINDOW_MINUTES, limitMessage, MAX_CARDS_PER_HOUR, parseCard, SYSTEM_PROMPT, validateCardEdit } from "@/lib/card";
 
 const sentences = [
   "I build scheduling software for physiotherapy practices.",
@@ -85,6 +85,10 @@ describe("SYSTEM_PROMPT", () => {
     expect(who).toBeGreaterThan(-1);
     expect(look).toBeGreaterThan(who);
     expect(offer).toBeGreaterThan(look);
+  });
+
+  it("tells the model the same length limit parseCard enforces", () => {
+    expect(SYSTEM_PROMPT).toContain(`at most ${BODY_LIMIT} characters`);
   });
 });
 

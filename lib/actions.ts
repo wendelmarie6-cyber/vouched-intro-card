@@ -7,7 +7,7 @@ import { isUuid } from "@/lib/access";
 import { ModelError, writeCard } from "@/lib/ai/write-card";
 import { attemptAllowed, limitMessage, validateCardEdit, type CardErrors } from "@/lib/card";
 import * as db from "@/lib/db";
-import { profileFromForm, validateProfile, type ProfileErrors } from "@/lib/profile";
+import { missingAnswers, profileFromForm, validateProfile, type ProfileErrors } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/supabase/require-user";
 
@@ -39,8 +39,9 @@ export async function generateCardAction(): Promise<FormState> {
   if (!profile) return { error: "Fill in your profile first." };
   // The same rule as saving the profile, so a profile from before a new
   // field existed cannot produce a card without it.
-  if (Object.keys(validateProfile(profile)).length > 0) {
-    return { error: "Complete your profile first: one answer is missing." };
+  const missing = missingAnswers(profile);
+  if (missing.length > 0) {
+    return { error: `Complete your profile first (Profile page): ${missing.join(", ")}.` };
   }
 
   // Recorded before the model is called, so a failed call counts too.

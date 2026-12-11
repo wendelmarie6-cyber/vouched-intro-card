@@ -38,7 +38,7 @@ export const FIELD_LABELS: Record<keyof ProfileInput, string> = {
   idealPartner: "Your ideal partner type",
   wantToMeet: "Who you want to meet",
   ask: "Your one ask",
-  offer: "What I can offer the room",
+  offer: "What you can offer the room",
 };
 
 export type ProfileErrors = Partial<Record<keyof ProfileInput, string>>;
@@ -59,6 +59,13 @@ export function validateProfile(input: ProfileInput): ProfileErrors {
     }
   }
   return errors;
+}
+
+/** The labels of the answers a saved profile still lacks or has wrong. */
+export function missingAnswers(profile: ProfileInput): string[] {
+  return (Object.keys(validateProfile(profile)) as (keyof ProfileInput)[]).map(
+    (field) => FIELD_LABELS[field],
+  );
 }
 
 export function profileFromForm(form: FormData): ProfileInput {

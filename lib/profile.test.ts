@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIELD_LIMITS, profileFromForm, validateProfile, type ProfileInput } from "@/lib/profile";
+import { FIELD_LIMITS, missingAnswers, profileFromForm, validateProfile, type ProfileInput } from "@/lib/profile";
 
 const valid: ProfileInput = {
   stage: "seed",
@@ -47,5 +47,12 @@ describe("profileFromForm", () => {
       ask: "Who refers work?",
       offer: "Two beta places",
     });
+  });
+});
+
+describe("missingAnswers", () => {
+  it("names what an older profile still needs, by its label", () => {
+    expect(missingAnswers({ ...valid, offer: "" })).toEqual(["What you can offer the room"]);
+    expect(missingAnswers(valid)).toEqual([]);
   });
 });

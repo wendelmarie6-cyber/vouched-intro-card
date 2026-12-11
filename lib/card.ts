@@ -99,6 +99,7 @@ export const SYSTEM_PROMPT = [
   "  1. who I am: what I build, for whom, and where I stand (stage);",
   "  2. what I am looking for: which partner type and who I want to meet;",
   "  3. what I can offer the room, taken only from the offer in the profile;",
+  `  together at most ${BODY_LIMIT} characters; aim for about 400. Short sentences.`,
   "- one concrete question to the room that people there could answer",
   "  tonight, built from the founder's ask.",
   "",
