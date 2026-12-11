@@ -11,7 +11,8 @@ import type { ProfileInput } from "@/lib/profile";
  * client component. The key is read from OPENROUTER_API_KEY, which has no
  * NEXT_PUBLIC_ prefix and so is never written into the browser bundle.
  *
- * Only the five profile answers leave the app: no email, no user id.
+ * Only the six profile answers and the event name leave the app: no email,
+ * no user id.
  */
 
 const ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";

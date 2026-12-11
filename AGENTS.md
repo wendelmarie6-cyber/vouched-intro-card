@@ -10,10 +10,11 @@ product and forget to ask for anything.
 
 This app fixes that minute. A founder signs in, answers six short questions
 (stage, product in one line, ideal partner type, who they want to meet, one
-ask, what they can offer the room), and an AI model writes an **intro card**:
-three sentences in the first person (who I am, what I am looking for, what I
-can offer) and one concrete question to the room. A founder keeps one card per
-event (a Stammtisch, a Table); each can be edited or written again by the AI. The founder can delete
+ask, what they can offer the room), and an AI model writes an **intro card**
+in four labelled parts: *Who I am*, *What I'm looking for*, *What I can offer*
+(one sentence each, first person) and *My question to the room*. A founder
+keeps one card per event (a Stammtisch, a Table); each can be edited or
+written again by the AI. The founder can delete
 everything with one button.
 
 It is the capstone of the Turing College module *Building with AI Agents*.

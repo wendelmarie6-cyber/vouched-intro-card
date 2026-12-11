@@ -8,7 +8,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Vouched Intro Card",
-  description: "Three sentences and one question for your next Vouched round.",
+  description: "Who I am, what I'm looking for, what I can offer – and one question for the room.",
 };
 
 // The Revenue without Noise fonts: Fraunces for headings, Inter for text.
