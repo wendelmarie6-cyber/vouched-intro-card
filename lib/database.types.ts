@@ -60,8 +60,11 @@ export type Database = {
             "delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
-"replace_card": { Args: { p_body: string; p_id: string; p_model: string; p_question: string }; Returns: string },"record_generation_attempt":
+"record_generation_attempt":
 { Args: { "p_limit": number,"p_window_minutes": number }; Returns: number
+                           },
+"replace_card":
+{ Args: { "p_body": string,"p_id": string,"p_model": string,"p_question": string }; Returns: string
                            }
           }
           Enums: {
