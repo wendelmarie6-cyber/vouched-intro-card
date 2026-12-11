@@ -18,7 +18,7 @@ import type { ProfileInput } from "@/lib/profile";
 const ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
 const TIMEOUT_MS = 30_000;
 
-export const STAND_IN_MODEL = "stand-in/fixed-card";
+const STAND_IN_MODEL = "stand-in/fixed-card";
 
 export class ModelError extends Error {
   constructor(message: string) {

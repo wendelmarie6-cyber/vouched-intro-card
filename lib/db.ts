@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
  * Every read and write in the app. No component calls supabase.from(...).
  *
  * Errors are thrown, never swallowed: a failed query must look like a
- * failure, not like an empty history.
+ * failure, not like an empty list.
  *
  * Nothing filters by user_id. The policies do that, for every route into the
  * database at once; a filter here would look like the protection and sooner

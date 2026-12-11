@@ -43,7 +43,7 @@ export const FIELD_LABELS: Record<keyof ProfileInput, string> = {
 
 export type ProfileErrors = Partial<Record<keyof ProfileInput, string>>;
 
-export function isStage(value: unknown): value is Stage {
+function isStage(value: unknown): value is Stage {
   return STAGES.some((stage) => stage.value === value);
 }
 

@@ -40,8 +40,8 @@ part of that preparation.
   with user data (`profiles`, `intro_cards`, `generation_attempts`) has RLS on
   and policies comparing `(select auth.uid())` with the owner column,
   `to authenticated`. RLS is never switched off.
-- **Columns are protected too.** Users may write only `body` and `question` of
-  a card (`edited` is set by a trigger) and may never update or delete a
+- **Columns are protected too.** Users may write only `event`, `body` and
+  `question` of a card (`edited` is set by a trigger) and may never update or delete a
   `generation_attempts` row. A policy says *whose* row; a grant says *which
   columns*. A new column gets its grant decided in the same migration.
 - **All reads and writes go through `lib/db.ts`.** No component calls
@@ -63,12 +63,15 @@ part of that preparation.
 
 ### AI
 
-- Every model call is server-side. Only the six profile answers go to the
-  model: no name, no email, no user id.
+- Every model call is server-side. Only the six profile answers and the event
+  name go to the model: no name, no email, no user id.
 - Every card shows **"AI-generated"** (EU AI Act Art. 50); an edited card
   shows "AI-generated, edited by you".
-- The model's answer is only saved if `parseCard` accepts it (exactly three
-  sentences, a question ending in "?"). Otherwise the founder sees an error.
+- The model's answer is only saved if `parseCard` accepts it (all four parts
+  present and within their length limits, a question ending in "?").
+  Otherwise the founder sees an error.
+- One card per event: the unique index on `(user_id, lower(event))` decides,
+  the app's check only gives the friendlier message first.
 - At most `MAX_CARDS_PER_HOUR` generations per account per hour (cost
   ceiling). The rule is `attemptAllowed` in `lib/card.ts`; the count comes
   only from `record_generation_attempt()`, which records the attempt before
@@ -87,7 +90,7 @@ part of that preparation.
 
 ### Working
 
-- **Tests:** a rule that decides access, money or what is saved gets a failing
+- **Tests:** a rule that decides access, cost or what is saved gets a failing
   test first, then the code. Before every commit, run and report:
   `npm test`, `npm run typecheck`, `npm run lint`.
 - **Security:** run `/security-scan` (three scanner subagents in
