@@ -19,7 +19,7 @@ export function SignOutButton() {
         router.push("/auth/login");
         router.refresh();
       }}
-      className="text-sm transition-colors hover:text-brand-light disabled:opacity-50"
+      className="whitespace-nowrap text-sm transition-colors hover:text-brand-light disabled:opacity-50"
     >
       {busy ? "Signing out…" : "Sign out"}
     </button>

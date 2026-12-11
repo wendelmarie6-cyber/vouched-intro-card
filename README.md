@@ -15,11 +15,11 @@ specific intro takes time nobody spends before an evening event.
 questions: stage, product in one line, ideal partner type, who they want to
 meet, one ask, and what they can offer the room (intros, experience, beta
 places). On the server, an AI model reached through OpenRouter turns those
-answers into an intro card of three first-person sentences (who I am, what I
-am looking for, what I can offer) and one concrete question the people at the
-table can answer that night. Every card is saved to
-the founder's history, marked *AI-generated*, and can be regenerated, edited or
-deleted. Row Level Security keeps each founder's profile and cards visible to
+answers into an intro card in four labelled parts: *Who I am*, *What I'm
+looking for*, *What I can offer* (one sentence each) and *My question to the
+room*. A founder keeps one card per event (a Stammtisch, a Table), named when
+the card is created. Every card is marked *AI-generated*; the founder can edit
+it, let the AI write it again from the profile, or delete it. Row Level Security keeps each founder's profile and cards visible to
 that founder only, and *Delete my data* removes the profile, every card and the
 sign-in account at once.
 
@@ -35,8 +35,9 @@ Capstone project for Turing College, *Building with AI Agents*.
 | `/` | everyone | Landing page |
 | `/auth/login`, `/auth/sign-up` | everyone | Sign in, create account (no email confirmation, see *Sign-up*) |
 | `/profile` | signed in | The six answers |
-| `/cards` | signed in | Latest card, generate / regenerate, history |
-| `/cards/[id]` | signed in, own cards only | View, edit, delete one card |
+| `/cards` | signed in | One card per event: new card, list of events |
+| `/cards/[id]` | signed in, own cards only | The card for one event, *Edit your card* |
+| `/cards/[id]/edit` | signed in, own cards only | Edit the parts, let the AI write it again, delete |
 | `/account` | signed in | *Delete my data* |
 
 Signed-out visitors are redirected from every other path to `/auth/login`
@@ -49,8 +50,13 @@ Three tables, all with Row Level Security and owner-only policies
 ([migrations](supabase/migrations/)):
 
 - `profiles`: one row per user (stage, product, ideal_partner, want_to_meet, ask, offer)
-- `intro_cards`: every generated card (body, question, model, edited). Users
-  may write only `body` and `question`; a trigger marks every edit as edited.
+- `intro_cards`: one card per event (event, body, question, model, edited).
+  The body holds the three parts as three lines. Users may write only
+  `event`, `body` and `question`; a trigger marks a change of body or
+  question as edited. A unique index on `(user_id, lower(event))` keeps one
+  card per event. *Let the AI write it again* calls `public.replace_card()`
+  (security invoker), which swaps the old card for the new text in one
+  transaction.
 - `generation_attempts`: one row per generation attempt, written before the
   model is called. Users can add and read their own, never change or delete
   them, so the limit of 10 generations per hour cannot be reset.

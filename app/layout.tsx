@@ -3,6 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import Link from "next/link";
 import { SignOutButton } from "@/components/SignOutButton";
 import { createClient } from "@/lib/supabase/server";
+import { containerClass } from "@/lib/ui";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -25,7 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={`${fraunces.variable} ${inter.variable}`}>
       <body className="min-h-screen bg-ink font-sans text-paper antialiased">
         <header className="border-b border-line">
-          <nav className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
+          <nav className={`${containerClass} flex flex-wrap items-center justify-between gap-4 py-4`}>
             {/* One name, one colour, always the way home. */}
             <Link
               href="/"

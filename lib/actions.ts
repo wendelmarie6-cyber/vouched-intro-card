@@ -3,9 +3,17 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { confirmsDeletion } from "@/lib/account";
-import { isUuid } from "@/lib/access";
 import { ModelError, writeCard } from "@/lib/ai/write-card";
-import { attemptAllowed, limitMessage, validateCardEdit, type CardErrors } from "@/lib/card";
+import {
+  attemptAllowed,
+  cardDraftFromForm,
+  DUPLICATE_EVENT_MESSAGE,
+  joinParts,
+  limitMessage,
+  validateCard,
+  validateEvent,
+  type CardText,
+} from "@/lib/card";
 import * as db from "@/lib/db";
 import { missingAnswers, profileFromForm, validateProfile, type ProfileErrors } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
@@ -19,7 +27,11 @@ import { requireUser } from "@/lib/supabase/require-user";
  * requireUser(), and ownership of rows is left to the policies in Postgres.
  */
 
-export type FormState = { error?: string; fieldErrors?: Record<string, string> };
+/**
+ * `values` hands the submitted text back on an error: React resets a form
+ * after its action, and the fields would otherwise show the old text again.
+ */
+export type FormState = { error?: string; fieldErrors?: Record<string, string>; values?: Record<string, string> };
 
 export async function saveProfileAction(_prev: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
@@ -32,9 +44,11 @@ export async function saveProfileAction(_prev: FormState, form: FormData): Promi
   redirect("/cards");
 }
 
-export async function generateCardAction(): Promise<FormState> {
-  await requireUser();
-
+/**
+ * Profile check, hourly limit, model call: shared by a new card and by
+ * writing an existing card again, so both follow the same rules.
+ */
+async function writeFromProfile(event: string): Promise<{ card: CardText; model: string } | { error: string }> {
   const profile = await db.getProfile();
   if (!profile) return { error: "Fill in your profile first." };
   // The same rule as saving the profile, so a profile from before a new
@@ -50,16 +64,52 @@ export async function generateCardAction(): Promise<FormState> {
   }
 
   try {
-    const { card, model } = await writeCard(profile);
-    await db.insertCard(card, model);
+    return await writeCard(profile, event);
   } catch (error) {
     if (error instanceof ModelError) return { error: error.message };
     throw error;
   }
+}
 
-  // The new card is the newest, so /cards shows it at the top.
+/** A new card for one event. */
+export async function generateCardAction(_prev: FormState, form: FormData): Promise<FormState> {
+  await requireUser();
+  const { event } = cardDraftFromForm(form);
+  const values = { event };
+  const eventError = validateEvent(event);
+  if (eventError) return { fieldErrors: { event: eventError }, values };
+  // Checked before the model is called, so a duplicate costs no attempt.
+  const duplicate = { fieldErrors: { event: DUPLICATE_EVENT_MESSAGE }, values };
+  if (await db.hasCardForEvent(event)) return duplicate;
+
+  const written = await writeFromProfile(event);
+  if ("error" in written) return { ...written, values };
+  let id: string;
+  try {
+    id = await db.insertCard(event, written.card, written.model);
+  } catch (error) {
+    // Two submits at once: the unique index refused the second.
+    if (error instanceof db.DuplicateEventError) return duplicate;
+    throw error;
+  }
+
   revalidatePath("/cards");
-  redirect("/cards");
+  redirect(`/cards/${id}`);
+}
+
+/** The model writes this event's card again; the new card replaces the old. */
+export async function rewriteCardAction(id: string): Promise<FormState> {
+  await requireUser();
+  const card = await db.getCard(id);
+  if (!card) return { error: "This card no longer exists." };
+
+  const written = await writeFromProfile(card.event);
+  if ("error" in written) return written;
+  const newId = await db.replaceCard(card.id, written.card, written.model);
+  if (!newId) return { error: "This card no longer exists." };
+
+  revalidatePath("/cards");
+  redirect(`/cards/${newId}`);
 }
 
 export async function updateCardAction(
@@ -68,25 +118,28 @@ export async function updateCardAction(
   form: FormData,
 ): Promise<FormState> {
   await requireUser();
-  if (!isUuid(id)) return { error: "This card does not exist." };
+  const { event, draft } = cardDraftFromForm(form);
+  const values = { event, ...draft };
+  const fieldErrors = validateCard(event, draft);
+  if (Object.keys(fieldErrors).length > 0) return { fieldErrors, values };
+  const duplicate = { fieldErrors: { event: DUPLICATE_EVENT_MESSAGE }, values };
+  if (await db.hasCardForEvent(event, id)) return duplicate;
 
-  const card = {
-    body: String(form.get("body") ?? "").trim(),
-    question: String(form.get("question") ?? "").trim(),
-  };
-  const fieldErrors: CardErrors = validateCardEdit(card);
-  if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
-
-  if (!(await db.updateCard(id, card))) {
-    return { error: "This card no longer exists." };
+  let updated: boolean;
+  try {
+    updated = await db.updateCard(id, event, { body: joinParts(draft), question: draft.question });
+  } catch (error) {
+    if (error instanceof db.DuplicateEventError) return duplicate;
+    throw error;
   }
+  if (!updated) return { error: "This card no longer exists." };
   revalidatePath("/cards");
   redirect(`/cards/${id}`);
 }
 
 export async function deleteCardAction(id: string): Promise<void> {
   await requireUser();
-  if (isUuid(id)) await db.deleteCard(id);
+  await db.deleteCard(id);
   revalidatePath("/cards");
   redirect("/cards");
 }
