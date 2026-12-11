@@ -21,10 +21,11 @@ export default async function LandingPage(props: PageProps<"/">) {
       </h1>
       <p className="mt-6 text-lg leading-8 text-neutral-700 dark:text-neutral-300">
         At a Vouched Stammtisch or Table every founder gets a minute. Most spend it
-        on what they build and forget to ask for anything. Answer five short
-        questions, and the intro card turns them into what you say when it is your
-        turn: who you are, which partners you look for, and one concrete question
-        the people at the table can answer tonight.
+        on what they build and forget to ask for anything, or to offer anything.
+        Answer six short questions, and the intro card turns them into what you
+        say when it is your turn: who you are, what you are looking for, what you
+        can offer the room, and one concrete question the people at the table can
+        answer tonight.
       </p>
       <ul className="mt-8 flex flex-col gap-2 text-neutral-700 dark:text-neutral-300">
         <li>· Your profile and cards are visible to you only.</li>

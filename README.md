@@ -11,11 +11,13 @@ and investors meet around AI.
 forget to ask for anything, so the room cannot help them. Preparing a short,
 specific intro takes time nobody spends before an evening event.
 
-**How it works.** A founder signs in (Supabase Auth) and answers five short
+**How it works.** A founder signs in (Supabase Auth) and answers six short
 questions: stage, product in one line, ideal partner type, who they want to
-meet, and one ask. On the server, an AI model reached through OpenRouter turns
-those answers into an intro card: three first-person sentences and one concrete
-question the people at the table can answer that night. Every card is saved to
+meet, one ask, and what they can offer the room (intros, experience, beta
+places). On the server, an AI model reached through OpenRouter turns those
+answers into an intro card of three first-person sentences (who I am, what I
+am looking for, what I can offer) and one concrete question the people at the
+table can answer that night. Every card is saved to
 the founder's history, marked *AI-generated*, and can be regenerated, edited or
 deleted. Row Level Security keeps each founder's profile and cards visible to
 that founder only, and *Delete my data* removes the profile, every card and the
@@ -32,7 +34,7 @@ Capstone project for Turing College, *Building with AI Agents*.
 |---|---|---|
 | `/` | everyone | Landing page |
 | `/auth/login`, `/auth/sign-up` | everyone | Sign in, create account (no email confirmation, see *Sign-up*) |
-| `/profile` | signed in | The five answers |
+| `/profile` | signed in | The six answers |
 | `/cards` | signed in | Latest card, generate / regenerate, history |
 | `/cards/[id]` | signed in, own cards only | View, edit, delete one card |
 | `/account` | signed in | *Delete my data* |
@@ -46,14 +48,14 @@ action checks the user again (`requireUser()`).
 Three tables, all with Row Level Security and owner-only policies
 ([migrations](supabase/migrations/)):
 
-- `profiles`: one row per user (stage, product, ideal_partner, want_to_meet, ask)
+- `profiles`: one row per user (stage, product, ideal_partner, want_to_meet, ask, offer)
 - `intro_cards`: every generated card (body, question, model, edited). Users
   may write only `body` and `question`; a trigger marks every edit as edited.
 - `generation_attempts`: one row per generation attempt, written before the
   model is called. Users can add and read their own, never change or delete
   them, so the limit of 10 generations per hour cannot be reset.
 
-Only the five profile answers are sent to the model, never a name or email.
+Only the six profile answers are sent to the model, never a name or email.
 *Delete my data* calls `public.delete_my_account()`, which deletes the caller's
 rows in all three tables and their `auth.users` entry; the app never uses the Supabase secret key.
 

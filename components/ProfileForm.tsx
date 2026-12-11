@@ -11,6 +11,7 @@ const HINTS: Record<Exclude<keyof ProfileInput, "stage">, string> = {
   idealPartner: "e.g. Practice-management software vendors",
   wantToMeet: "e.g. Heads of partnerships at health-software companies",
   ask: "e.g. Who has built a referral deal with a software vendor?",
+  offer: "e.g. Intros to practice owners, two beta places, experience with health data",
 };
 
 export function ProfileForm({ profile }: { profile: ProfileInput | null }) {

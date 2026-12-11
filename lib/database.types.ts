@@ -39,14 +39,14 @@ export type Database = {
                   ]
                 },"profiles": {
                   Row: {
-                    "ask": string,"created_at": string,"ideal_partner": string,"product": string,"stage": string,"updated_at": string,"user_id": string,"want_to_meet": string
+                    "ask": string,"created_at": string,"ideal_partner": string,"offer": string | null,"product": string,"stage": string,"updated_at": string,"user_id": string,"want_to_meet": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ask": string,"created_at"?: string,"ideal_partner": string,"product": string,"stage": string,"updated_at"?: string,"user_id"?: string,"want_to_meet": string
+                    "ask": string,"created_at"?: string,"ideal_partner": string,"offer"?: string | null,"product": string,"stage": string,"updated_at"?: string,"user_id"?: string,"want_to_meet": string
                   }
                   Update: {
-                    "ask"?: string,"created_at"?: string,"ideal_partner"?: string,"product"?: string,"stage"?: string,"updated_at"?: string,"user_id"?: string,"want_to_meet"?: string
+                    "ask"?: string,"created_at"?: string,"ideal_partner"?: string,"offer"?: string | null,"product"?: string,"stage"?: string,"updated_at"?: string,"user_id"?: string,"want_to_meet"?: string
                   }
                   Relationships: [
                     

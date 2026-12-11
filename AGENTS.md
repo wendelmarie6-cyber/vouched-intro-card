@@ -8,10 +8,11 @@ Tables) where founders, partners, decision-makers and investors meet around AI.
 At every round each founder gets about a minute. Most use it to describe their
 product and forget to ask for anything.
 
-This app fixes that minute. A founder signs in, answers five short questions
+This app fixes that minute. A founder signs in, answers six short questions
 (stage, product in one line, ideal partner type, who they want to meet, one
-ask), and an AI model writes an **intro card**: three sentences in the first
-person and one concrete question to the room. Cards are saved per founder,
+ask, what they can offer the room), and an AI model writes an **intro card**:
+three sentences in the first person (who I am, what I am looking for, what I
+can offer) and one concrete question to the room. Cards are saved per founder,
 can be regenerated and edited, and keep a history. The founder can delete
 everything with one button.
 
@@ -61,7 +62,7 @@ part of that preparation.
 
 ### AI
 
-- Every model call is server-side. Only the five profile answers go to the
+- Every model call is server-side. Only the six profile answers go to the
   model: no name, no email, no user id.
 - Every card shows **"AI-generated"** (EU AI Act Art. 50); an edited card
   shows "AI-generated, edited by you".

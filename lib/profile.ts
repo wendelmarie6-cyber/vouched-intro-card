@@ -1,5 +1,5 @@
 /**
- * The founder profile: five short answers the intro card is written from.
+ * The founder profile: six short answers the intro card is written from.
  * Limits here match the check constraints in the migration, so the form,
  * the server action and the database refuse the same input.
  */
@@ -19,6 +19,7 @@ export type ProfileInput = {
   idealPartner: string;
   wantToMeet: string;
   ask: string;
+  offer: string;
 };
 
 type TextField = Exclude<keyof ProfileInput, "stage">;
@@ -28,6 +29,7 @@ export const FIELD_LIMITS: Record<TextField, number> = {
   idealPartner: 160,
   wantToMeet: 160,
   ask: 200,
+  offer: 160,
 };
 
 export const FIELD_LABELS: Record<keyof ProfileInput, string> = {
@@ -36,6 +38,7 @@ export const FIELD_LABELS: Record<keyof ProfileInput, string> = {
   idealPartner: "Your ideal partner type",
   wantToMeet: "Who you want to meet",
   ask: "Your one ask",
+  offer: "What you can offer the room",
 };
 
 export type ProfileErrors = Partial<Record<keyof ProfileInput, string>>;
@@ -58,6 +61,13 @@ export function validateProfile(input: ProfileInput): ProfileErrors {
   return errors;
 }
 
+/** The labels of the answers a saved profile still lacks or has wrong. */
+export function missingAnswers(profile: ProfileInput): string[] {
+  return (Object.keys(validateProfile(profile)) as (keyof ProfileInput)[]).map(
+    (field) => FIELD_LABELS[field],
+  );
+}
+
 export function profileFromForm(form: FormData): ProfileInput {
   const text = (name: string) => String(form.get(name) ?? "").trim();
   return {
@@ -66,5 +76,6 @@ export function profileFromForm(form: FormData): ProfileInput {
     idealPartner: text("idealPartner"),
     wantToMeet: text("wantToMeet"),
     ask: text("ask"),
+    offer: text("offer"),
   };
 }

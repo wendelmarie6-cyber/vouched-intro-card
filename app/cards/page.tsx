@@ -20,7 +20,7 @@ export default async function CardsPage() {
       <main className={pageClass}>
         <h1 className={pageTitleClass}>Your intro card</h1>
         <p className="mt-4 text-lg leading-8">
-          Start with your profile: five short answers the card is written from.
+          Start with your profile: six short answers the card is written from.
         </p>
         <Link href="/profile" className={`${primaryButtonClass} mt-8 inline-block`}>Fill in your profile</Link>
       </main>
