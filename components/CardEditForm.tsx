@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { FieldError } from "@/components/FieldError";
 import { updateCardAction, type FormState } from "@/lib/actions";
 import { BODY_LIMIT, QUESTION_LIMIT } from "@/lib/card";
-import { inputClass, labelClass, primaryButtonClass } from "@/lib/ui";
+import { errorTextClass, inputClass, labelClass, primaryButtonClass } from "@/lib/ui";
 
 export function CardEditForm({ id, body, question }: { id: string; body: string; question: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(
@@ -25,7 +25,7 @@ export function CardEditForm({ id, body, question }: { id: string; body: string;
         <input name="question" required maxLength={QUESTION_LIMIT} defaultValue={question} className={inputClass} />
         <FieldError message={errors.question} />
       </label>
-      {state.error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{state.error}</p>}
+      {state.error && <p role="alert" className={errorTextClass}>{state.error}</p>}
       <button type="submit" disabled={pending} className={`${primaryButtonClass} self-start`}>
         {pending ? "Saving…" : "Save changes"}
       </button>

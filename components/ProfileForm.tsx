@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { FieldError } from "@/components/FieldError";
 import { saveProfileAction, type FormState } from "@/lib/actions";
 import { FIELD_LABELS, FIELD_LIMITS, STAGES, type ProfileInput } from "@/lib/profile";
-import { inputClass, labelClass, primaryButtonClass } from "@/lib/ui";
+import { errorTextClass, inputClass, labelClass, primaryButtonClass } from "@/lib/ui";
 
 const HINTS: Record<Exclude<keyof ProfileInput, "stage">, string> = {
   product: "e.g. Scheduling software for physiotherapy practices",
@@ -46,7 +46,7 @@ export function ProfileForm({ profile }: { profile: ProfileInput | null }) {
         </label>
       ))}
 
-      {state.error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{state.error}</p>}
+      {state.error && <p role="alert" className={errorTextClass}>{state.error}</p>}
 
       <button type="submit" disabled={pending} className={`${primaryButtonClass} self-start`}>
         {pending ? "Saving…" : "Save profile"}

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { inputClass, labelClass, linkClass, primaryButtonClass } from "@/lib/ui";
+import { errorTextClass, inputClass, labelClass, linkClass, mutedTextClass, primaryButtonClass } from "@/lib/ui";
 
 type Mode = "login" | "sign-up";
 
@@ -83,13 +83,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
         />
       </label>
 
-      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error}</p>}
+      {error && <p role="alert" className={errorTextClass}>{error}</p>}
 
       <button type="submit" disabled={busy} className={`${primaryButtonClass} mt-2`}>
         {busy ? "One moment…" : isLogin ? "Sign in" : "Create account"}
       </button>
 
-      <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+      <p className={`mt-2 text-sm ${mutedTextClass}`}>
         {isLogin ? (
           <>
             No account yet? <Link href="/auth/sign-up" className={linkClass}>Create one</Link>

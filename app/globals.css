@@ -1,18 +1,33 @@
 @import "tailwindcss";
 
 /*
- * No @theme block.
+ * The Revenue without Noise palette, taken from the shop's tokens
+ * (revenue-without-noise/src/app/(frontend)/globals.css). Like that site,
+ * the app is always dark: there is one palette, not a light and a dark one.
  *
- * The scaffold shipped one mapping --color-background and --font-geist-sans
- * into Tailwind's theme. The font variables came from a layout this project
- * replaced, so they pointed at nothing — and the at-rule made Next's PostCSS
- * pass log a parse warning on every page load. A warning that is always
- * there is a warning nobody reads.
+ * ink    page background      paper   text
+ * card   card surface         muted   quiet surface, muted-fg its text
+ * line   borders              input   form field borders
+ * brand  primary green        brand-light  green for text on dark
  *
- * Components name their colours directly (bg-white dark:bg-neutral-950), so
- * nothing was using those tokens anyway.
+ * Contrast (WCAG): ink text on brand 5.1:1, brand-light on ink 7.7:1,
+ * muted-fg on ink 7.4:1, danger on ink 7.0:1.
  */
+@theme {
+  --color-ink: rgb(17 15 13);
+  --color-paper: rgb(244 241 235);
+  --color-card: rgb(24 22 19);
+  --color-muted: rgb(31 28 25);
+  --color-muted-fg: rgb(170 160 146);
+  --color-line: rgb(45 41 37);
+  --color-input: rgb(58 53 48);
+  --color-brand: rgb(44 150 88);
+  --color-brand-light: #52ba60;
+  --color-danger: rgb(235 120 100);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-fraunces);
+}
 
 html {
-  color-scheme: light dark;
+  color-scheme: dark;
 }
