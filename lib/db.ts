@@ -1,6 +1,7 @@
 import "server-only";
 
-import { GENERATION_WINDOW_MINUTES, MAX_CARDS_PER_HOUR, type CardText } from "@/lib/card";
+import { isUuid } from "@/lib/access";
+import { GENERATION_WINDOW_MINUTES, MAX_CARDS_PER_HOUR, sameEvent, type CardText } from "@/lib/card";
 import type { ProfileInput, Stage } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,15 +20,17 @@ import { createClient } from "@/lib/supabase/server";
 
 export type IntroCard = CardText & {
   id: string;
+  event: string;
   model: string;
   edited: boolean;
   createdAt: string;
 };
 
-const CARD_SELECT = "id, body, question, model, edited, created_at";
+const CARD_SELECT = "id, event, body, question, model, edited, created_at";
 
 type CardRow = {
   id: string;
+  event: string;
   body: string;
   question: string;
   model: string;
@@ -38,6 +41,7 @@ type CardRow = {
 function toCard(row: CardRow): IntroCard {
   return {
     id: row.id,
+    event: row.event,
     body: row.body,
     question: row.question,
     model: row.model,
@@ -90,8 +94,12 @@ export async function listCards(): Promise<IntroCard[]> {
   return data.map(toCard);
 }
 
-/** Null both when the card does not exist and when it is someone else's. */
+/**
+ * Null when the id is not a card id, when the card does not exist and when
+ * it is someone else's: the three look the same to the caller.
+ */
 export async function getCard(id: string): Promise<IntroCard | null> {
+  if (!isUuid(id)) return null;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("intro_cards")
@@ -116,23 +124,25 @@ export async function recordGenerationAttempt(): Promise<number> {
   return data;
 }
 
-export async function insertCard(card: CardText, model: string): Promise<string> {
+export async function insertCard(event: string, card: CardText, model: string): Promise<string> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("intro_cards")
-    .insert({ body: card.body, question: card.question, model })
+    .insert({ event, body: card.body, question: card.question, model })
     .select("id")
     .single();
   if (error) throw error;
   return data.id;
 }
 
-export async function updateCard(id: string, card: CardText): Promise<boolean> {
+export async function updateCard(id: string, event: string, card: CardText): Promise<boolean> {
+  if (!isUuid(id)) return false;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("intro_cards")
-    // `edited` is set by a trigger; users may only write these two columns.
-    .update({ body: card.body, question: card.question })
+    // `edited` is set by a trigger when body or question change; users may
+    // write only these three columns.
+    .update({ event, body: card.body, question: card.question })
     .eq("id", id)
     .select("id");
   if (error) throw error;
@@ -140,7 +150,33 @@ export async function updateCard(id: string, card: CardText): Promise<boolean> {
   return data.length > 0;
 }
 
+/**
+ * Replaces a card with a new text from the model, in one transaction
+ * (public.replace_card). Null when the caller has no card with this id.
+ */
+export async function replaceCard(id: string, card: CardText, model: string): Promise<string | null> {
+  if (!isUuid(id)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("replace_card", {
+    p_id: id,
+    p_body: card.body,
+    p_question: card.question,
+    p_model: model,
+  });
+  if (error) throw error;
+  return data;
+}
+
+/** Whether the caller already has a card for this event, other than `exceptId`. */
+export async function hasCardForEvent(event: string, exceptId?: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("intro_cards").select("id, event");
+  if (error) throw error;
+  return data.some((row) => row.id !== exceptId && sameEvent(row.event, event));
+}
+
 export async function deleteCard(id: string): Promise<void> {
+  if (!isUuid(id)) return;
   const supabase = await createClient();
   const { error } = await supabase.from("intro_cards").delete().eq("id", id);
   if (error) throw error;

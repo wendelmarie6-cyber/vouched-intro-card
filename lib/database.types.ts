@@ -25,14 +25,14 @@ export type Database = {
                   ]
                 },"intro_cards": {
                   Row: {
-                    "body": string,"created_at": string,"edited": boolean,"id": string,"model": string,"question": string,"updated_at": string,"user_id": string
+                    "body": string,"created_at": string,"edited": boolean,"event": string,"id": string,"model": string,"question": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"created_at"?: string,"edited"?: boolean,"id"?: string,"model": string,"question": string,"updated_at"?: string,"user_id"?: string
+                    "body": string,"created_at"?: string,"edited"?: boolean,"event": string,"id"?: string,"model": string,"question": string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "body"?: string,"created_at"?: string,"edited"?: boolean,"id"?: string,"model"?: string,"question"?: string,"updated_at"?: string,"user_id"?: string
+                    "body"?: string,"created_at"?: string,"edited"?: boolean,"event"?: string,"id"?: string,"model"?: string,"question"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -60,7 +60,7 @@ export type Database = {
             "delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
-"record_generation_attempt":
+"replace_card": { Args: { p_body: string; p_id: string; p_model: string; p_question: string }; Returns: string },"record_generation_attempt":
 { Args: { "p_limit": number,"p_window_minutes": number }; Returns: number
                            }
           }

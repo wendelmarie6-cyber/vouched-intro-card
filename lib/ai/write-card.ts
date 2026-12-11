@@ -1,6 +1,6 @@
 import "server-only";
 
-import { buildPrompt, parseCard, SYSTEM_PROMPT, type CardText } from "@/lib/card";
+import { buildPrompt, joinParts, parseCard, SYSTEM_PROMPT, type CardText } from "@/lib/card";
 import { MAX_TOKENS, MODEL } from "@/lib/ai/model";
 import type { ProfileInput } from "@/lib/profile";
 
@@ -37,11 +37,14 @@ function standingIn(): boolean {
 }
 
 function standInCard(profile: ProfileInput): CardText {
+  const plain = (text: string) => text.replace(/[.?]$/, "");
   return {
-    body:
-      `No model was called. I build ${profile.product.replace(/\.$/, "")}. ` +
-      `I am looking for ${profile.idealPartner.replace(/\.$/, "")} as partners.`,
-    question: `${profile.ask.replace(/\?$/, "")}?`,
+    body: joinParts({
+      who: `No model was called. I build ${plain(profile.product)}.`,
+      lookingFor: `I am looking for ${plain(profile.idealPartner)} as partners.`,
+      offer: `I can offer ${plain(profile.offer)}.`,
+    }),
+    question: `${plain(profile.ask)}?`,
   };
 }
 
@@ -52,6 +55,7 @@ type Completion = {
 
 export async function writeCard(
   profile: ProfileInput,
+  event: string,
 ): Promise<{ card: CardText; model: string }> {
   if (standingIn()) return { card: standInCard(profile), model: STAND_IN_MODEL };
 
@@ -73,7 +77,7 @@ export async function writeCard(
         temperature: 0.7,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: buildPrompt(profile) },
+          { role: "user", content: buildPrompt(profile, event) },
         ],
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
