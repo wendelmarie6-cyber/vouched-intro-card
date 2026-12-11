@@ -7,5 +7,5 @@
  */
 export const MODEL = "anthropic/claude-haiku-4.5";
 
-/** Three sentences and a question fit in well under this. */
+/** The three parts (one sentence each) and the question fit in well under this. */
 export const MAX_TOKENS = 400;

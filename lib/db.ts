@@ -1,7 +1,7 @@
 import "server-only";
 
 import { isUuid } from "@/lib/access";
-import { GENERATION_WINDOW_MINUTES, MAX_CARDS_PER_HOUR, sameEvent, type CardText } from "@/lib/card";
+import { cardChanges, GENERATION_WINDOW_MINUTES, MAX_CARDS_PER_HOUR, sameEvent, type CardText } from "@/lib/card";
 import type { ProfileInput, Stage } from "@/lib/profile";
 import { createClient } from "@/lib/supabase/server";
 
@@ -144,13 +144,14 @@ export async function insertCard(event: string, card: CardText, model: string): 
 }
 
 export async function updateCard(id: string, event: string, card: CardText): Promise<boolean> {
-  if (!isUuid(id)) return false;
+  const saved = await getCard(id);
+  if (!saved) return false;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("intro_cards")
-    // `edited` is set by a trigger when body or question change; users may
-    // write only these three columns.
-    .update({ event, body: card.body, question: card.question })
+    // `edited` is set by a trigger when body or question are written; users
+    // may write only these three columns.
+    .update(cardChanges(saved, { event, ...card }))
     .eq("id", id)
     .select("id");
   if (error) throwCardError(error);
