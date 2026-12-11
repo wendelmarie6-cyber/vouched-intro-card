@@ -4,10 +4,14 @@
  */
 export function AiLabel({ edited, model }: { edited: boolean; model: string }) {
   return (
-    <p className="inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-950 px-3 py-1 text-xs font-semibold text-amber-200">
-      <span aria-hidden>✦</span>
-      {edited ? "AI-generated, edited by you" : "AI-generated"}
-      <span className="font-normal opacity-75">· {model}</span>
+    // The pill never breaks inside "AI-generated"; on a narrow screen the
+    // model name moves to its own line instead.
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+      <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-amber-300/40 bg-amber-950 px-3 py-1 font-semibold text-amber-200">
+        <span aria-hidden>✦</span>
+        {edited ? "AI-generated, edited by you" : "AI-generated"}
+      </span>
+      <span className="text-muted-fg">{model}</span>
     </p>
   );
 }
