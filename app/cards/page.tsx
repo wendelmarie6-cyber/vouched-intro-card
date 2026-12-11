@@ -3,7 +3,7 @@ import { CardView } from "@/components/CardView";
 import { GenerateButton } from "@/components/GenerateButton";
 import { getProfile, listCards } from "@/lib/db";
 import { requireUser } from "@/lib/supabase/require-user";
-import { linkClass, pageClass, pageTitleClass, primaryButtonClass, tileClass } from "@/lib/ui";
+import { linkClass, pageClass, pageTitleClass, primaryButtonClass, tileClass, mutedTextClass, sectionTitleClass } from "@/lib/ui";
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
@@ -30,7 +30,7 @@ export default async function CardsPage() {
   return (
     <main className={pageClass}>
       <h1 className={pageTitleClass}>Your intro card</h1>
-      <p className="mt-3 text-neutral-600 dark:text-neutral-400">
+      <p className={`mt-3 ${mutedTextClass}`}>
         For your next Vouched Stammtisch or Table. Say it in your own words; the card is a draft.
       </p>
 
@@ -48,13 +48,13 @@ export default async function CardsPage() {
 
       {older.length > 0 && (
         <section className="mt-14">
-          <h2 className="text-xl font-semibold">History</h2>
+          <h2 className={sectionTitleClass}>History</h2>
           <ul aria-label="Earlier cards" className="mt-4 flex flex-col gap-3">
             {older.map((card) => (
               <li key={card.id}>
                 <Link href={`/cards/${card.id}`} className={tileClass}>
                   <p className="line-clamp-2">{card.body}</p>
-                  <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+                  <p className={`mt-2 text-sm ${mutedTextClass}`}>
                     {dateFormat.format(new Date(card.createdAt))}
                     {card.edited ? " · edited" : ""}
                   </p>

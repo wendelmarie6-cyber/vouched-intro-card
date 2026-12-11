@@ -11,15 +11,15 @@ export default async function LandingPage(props: PageProps<"/">) {
   return (
     <main className={pageClass}>
       {deleted === "1" && (
-        <p role="status" className="mb-8 rounded-md bg-emerald-50 p-4 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">
+        <p role="status" className="mb-8 rounded-md border border-brand/40 bg-brand/10 p-4 text-brand-light">
           Your account, profile and cards have been deleted.
         </p>
       )}
-      <p className="text-sm uppercase tracking-[0.18em] text-neutral-500">Vouched · Munich</p>
-      <h1 className="mt-3 text-4xl font-semibold leading-tight sm:text-5xl">
+      <p className="text-sm uppercase tracking-[0.18em] text-brand-light">Vouched · Munich</p>
+      <h1 className="mt-3 font-serif text-4xl font-medium leading-tight sm:text-5xl">
         Three sentences and one question for the room.
       </h1>
-      <p className="mt-6 text-lg leading-8 text-neutral-700 dark:text-neutral-300">
+      <p className="mt-6 text-lg leading-8 text-muted-fg">
         At a Vouched Stammtisch or Table every founder gets a minute. Most spend it
         on what they build and forget to ask for anything, or to offer anything.
         Answer six short questions, and the intro card turns them into what you
@@ -27,7 +27,7 @@ export default async function LandingPage(props: PageProps<"/">) {
         can offer the room, and one concrete question the people at the table can
         answer tonight.
       </p>
-      <ul className="mt-8 flex flex-col gap-2 text-neutral-700 dark:text-neutral-300">
+      <ul className="mt-8 flex flex-col gap-2 text-muted-fg">
         <li>· Your profile and cards are visible to you only.</li>
         <li>· Cards are written by an AI model and marked as AI-generated. Edit them freely.</li>
         <li>· Delete your account and all your data with one button.</li>

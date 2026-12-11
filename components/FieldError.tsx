@@ -1,4 +1,5 @@
+import { errorTextClass } from "@/lib/ui";
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null;
-  return <p className="mt-1 text-sm text-red-700 dark:text-red-400">{message}</p>;
+  return <p className={`mt-1 ${errorTextClass}`}>{message}</p>;
 }

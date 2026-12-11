@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { generateCardAction, type FormState } from "@/lib/actions";
-import { primaryButtonClass, quietButtonClass } from "@/lib/ui";
+import { primaryButtonClass, quietButtonClass, errorTextClass } from "@/lib/ui";
 
 export function GenerateButton({ again }: { again: boolean }) {
   const [state, action, pending] = useActionState<FormState>(generateCardAction, {});
@@ -16,7 +16,7 @@ export function GenerateButton({ again }: { again: boolean }) {
       >
         {pending ? "Writing your card…" : again ? "Regenerate" : "Generate my intro card"}
       </button>
-      {state.error && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{state.error}</p>}
+      {state.error && <p role="alert" className={errorTextClass}>{state.error}</p>}
     </form>
   );
 }

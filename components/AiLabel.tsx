@@ -4,7 +4,7 @@
  */
 export function AiLabel({ edited, model }: { edited: boolean; model: string }) {
   return (
-    <p className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+    <p className="inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-amber-950 px-3 py-1 text-xs font-semibold text-amber-200">
       <span aria-hidden>✦</span>
       {edited ? "AI-generated, edited by you" : "AI-generated"}
       <span className="font-normal opacity-75">· {model}</span>
