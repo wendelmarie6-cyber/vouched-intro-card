@@ -95,8 +95,10 @@ export const SYSTEM_PROMPT = [
   "",
   "A card is what a founder says out loud when it is their turn at a Stammtisch",
   "or a Table. Write it in the first person, in English:",
-  "- exactly three sentences: what I build and for whom; where I stand; which",
-  "  partner type I am looking for and who I want to meet;",
+  "- exactly three sentences, in this order:",
+  "  1. who I am: what I build, for whom, and where I stand (stage);",
+  "  2. what I am looking for: which partner type and who I want to meet;",
+  "  3. what I can offer the room, taken only from the offer in the profile;",
   "- one concrete question to the room that people there could answer",
   "  tonight, built from the founder's ask.",
   "",
@@ -125,6 +127,7 @@ export function buildPrompt(profile: ProfileInput): string {
     `Ideal partner type: ${quoted(profile.idealPartner)}`,
     `Wants to meet: ${quoted(profile.wantToMeet)}`,
     `One ask: ${quoted(profile.ask)}`,
+    `What I can offer the room: ${quoted(profile.offer)}`,
     "</profile>",
   ].join("\n");
 }

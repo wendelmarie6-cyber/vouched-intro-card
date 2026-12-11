@@ -50,7 +50,7 @@ export async function getProfile(): Promise<ProfileInput | null> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
-    .select("stage, product, ideal_partner, want_to_meet, ask")
+    .select("stage, product, ideal_partner, want_to_meet, ask, offer")
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
@@ -60,6 +60,9 @@ export async function getProfile(): Promise<ProfileInput | null> {
     idealPartner: data.ideal_partner,
     wantToMeet: data.want_to_meet,
     ask: data.ask,
+    // Profiles saved before the offer field existed have none yet; the
+    // generate action asks for it before writing a card.
+    offer: data.offer ?? "",
   };
 }
 
@@ -72,6 +75,7 @@ export async function saveProfile(userId: string, profile: ProfileInput): Promis
     ideal_partner: profile.idealPartner,
     want_to_meet: profile.wantToMeet,
     ask: profile.ask,
+    offer: profile.offer,
   });
   if (error) throw error;
 }

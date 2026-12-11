@@ -37,6 +37,11 @@ export async function generateCardAction(): Promise<FormState> {
 
   const profile = await db.getProfile();
   if (!profile) return { error: "Fill in your profile first." };
+  // The same rule as saving the profile, so a profile from before a new
+  // field existed cannot produce a card without it.
+  if (Object.keys(validateProfile(profile)).length > 0) {
+    return { error: "Complete your profile first: one answer is missing." };
+  }
 
   // Recorded before the model is called, so a failed call counts too.
   if (!attemptAllowed(await db.recordGenerationAttempt())) {
